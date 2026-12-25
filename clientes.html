@@ -1,0 +1,547 @@
+<!DOCTYPE html><html lang="es">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientes y Proveedores — La Última Cepa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5bec9985c3ecb838===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'burgundy': '#4A1525',
+        'on-burgundy': '#FFFFFF',
+        'burgundy-hover': '#5E1D31',
+        'gold-accent': '#C9A25D',
+        'on-gold-accent': '#271900',
+        'cream-accent': '#F5EBD6',
+        'on-cream-accent': '#4A1525',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'light-primary': '#4A1525',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFECEE',
+        'light-on-primary-container': '#4A1525',
+        'light-secondary': '#78591B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5EBD6',
+        'light-on-secondary-container': '#422D00',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F7F6F5',
+        'light-on-background': '#201A1B',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#201A1B',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF9F8',
+        'light-surface-container': '#F3F1F0',
+        'light-surface-container-high': '#EBE8E6',
+        'light-surface-container-highest': '#E3DFDD',
+        'light-on-surface-variant': '#524346',
+        'light-outline': '#847375',
+        'light-outline-variant': '#E2DCDD',
+        'dark-primary': '#FFB1C2',
+        'dark-on-primary': '#541D2D',
+        'dark-primary-container': '#4A1525',
+        'dark-on-primary-container': '#FFD9DF',
+        'dark-secondary': '#EAC078',
+        'dark-on-secondary': '#422D00',
+        'dark-secondary-container': '#5E4203',
+        'dark-on-secondary-container': '#FFEED8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#181213',
+        'dark-on-background': '#ECDFE0',
+        'dark-surface': '#201A1B',
+        'dark-on-surface': '#ECDFE0',
+        'dark-surface-container-lowest': '#120D0E',
+        'dark-surface-container-low': '#201A1B',
+        'dark-surface-container': '#251E1F',
+        'dark-surface-container-high': '#2F2829',
+        'dark-surface-container-highest': '#3A3334',
+        'dark-on-surface-variant': '#D7C1C4',
+        'dark-outline': '#9F8C8F',
+        'dark-outline-variant': '#524346',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile/Tablet Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-background/40 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Fixed Left Sidebar (Identical Shell) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[264px] shrink-0 min-h-[1024px] bg-burgundy text-on-burgundy flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Brand Logo / Title -->
+        <div class="px-gutter-lg py-gutter-lg border-b border-on-burgundy/15 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded bg-on-burgundy/10 border border-gold-accent/40 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px] text-gold-accent" aria-hidden="true">wine_bar</span>
+            </div>
+            <div>
+              <span class="block font-headline text-title-lg text-on-burgundy text-balance" data-design-text-token="title-lg">La Última Cepa</span>
+              <span class="block font-label text-label-sm text-cream-accent/80" data-design-text-token="label-sm">Gestión de Vinoteca</span>
+            </div>
+          </div>
+          <button id="close-sidebar-btn" type="button" aria-label="Cerrar menú" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded text-on-burgundy hover:bg-burgundy-hover">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation (5 Sections) -->
+        <nav aria-label="Navegación principal" class="p-gutter-md flex flex-col gap-gutter-xs">
+          <a href="dashboard.html" class="flex items-center gap-gutter-sm min-h-[48px] px-4 py-3 rounded text-on-burgundy/90 hover:bg-burgundy-hover hover:text-on-burgundy transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px] text-gold-accent" aria-hidden="true">inventory_2</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Catálogo y Stock</span>
+          </a>
+
+          <a href="ventas.html" class="flex items-center gap-gutter-sm min-h-[48px] px-4 py-3 rounded text-on-burgundy/90 hover:bg-burgundy-hover hover:text-on-burgundy transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px] text-gold-accent" aria-hidden="true">point_of_sale</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Nueva Venta (Quick Sell)</span>
+          </a>
+
+          <a href="mermas.html" class="flex items-center gap-gutter-sm min-h-[48px] px-4 py-3 rounded text-on-burgundy/90 hover:bg-burgundy-hover hover:text-on-burgundy transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px] text-gold-accent" aria-hidden="true">delete_sweep</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Registro de Mermas</span>
+          </a>
+
+          <a href="clientes.html" aria-current="page" class="flex items-center gap-gutter-sm min-h-[48px] px-4 py-3 rounded bg-cream-accent text-on-cream-accent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px] text-burgundy" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Clientes y Proveedores</span>
+          </a>
+
+          <a href="reportes.html" class="flex items-center gap-gutter-sm min-h-[48px] px-4 py-3 rounded text-on-burgundy/90 hover:bg-burgundy-hover hover:text-on-burgundy transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px] text-gold-accent" aria-hidden="true">bar_chart</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Reportes</span>
+          </a>
+
+          <!-- Separador y botón de Cerrar sesión / Cambiar de usuario -->
+          <div class="my-2 border-t border-on-burgundy/15"></div>
+
+          <a href="index.html" onclick="cerrarSesion()" class="flex items-center gap-gutter-sm min-h-[48px] px-4 py-3 rounded text-on-burgundy/90 hover:bg-burgundy-hover hover:text-on-burgundy transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px] text-gold-accent" aria-hidden="true">logout</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Cambiar usuario / Salir</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Counter Terminal Info -->
+      <div class="p-gutter-md border-t border-on-burgundy/15">
+        <div class="px-3 py-2.5 rounded bg-on-burgundy/10 flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-gold-accent" aria-hidden="true">storefront</span>
+          <div>
+            <span class="block font-label text-label-md text-on-burgundy" data-design-text-token="label-md">Mostrador Principal</span>
+            <span class="block font-label text-label-sm text-cream-accent/80" data-design-text-token="label-sm">Turno Tarde · Caja 01</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header (Identical Shell) -->
+      <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button id="open-sidebar-btn" type="button" aria-label="Abrir menú de navegación" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <h1 class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface" data-design-text-token="headline-md">Clientes y Proveedores</h1>
+          </div>
+        </div>
+
+        <!-- PWA Online Status Badge -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-success-container text-on-success-container whitespace-nowrap">
+            <span class="w-2.5 h-2.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">En línea</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg lg:p-page-margin flex flex-col gap-gutter-lg max-w-[1400px] w-full mx-auto">
+
+        <!-- Section Tabs: Clientes / Proveedores -->
+        <div role="tablist" aria-label="Directorio comercial" class="inline-flex p-1.5 rounded-md bg-light-surface border border-light-outline-variant self-start gap-gutter-xs">
+          <button id="tab-clientes" type="button" role="tab" aria-selected="true" aria-controls="panel-clientes" class="inline-flex items-center gap-gutter-sm min-h-[44px] px-5 py-2 rounded bg-burgundy text-on-burgundy font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg">Clientes</span>
+          </button>
+          <button id="tab-proveedores" type="button" role="tab" aria-selected="false" aria-controls="panel-proveedores" class="inline-flex items-center gap-gutter-sm min-h-[44px] px-5 py-2 rounded bg-transparent text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+            <span data-design-text-token="label-lg">Proveedores</span>
+          </button>
+        </div>
+
+        <!-- TAB PANEL 1: CLIENTES -->
+        <section id="panel-clientes" role="tabpanel" aria-labelledby="tab-clientes" class="flex flex-col gap-gutter-lg">
+          <!-- Formulario rápido de alta de Cliente -->
+          <div class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="pb-gutter-sm border-b border-light-outline-variant">
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Alta Rápida de Cliente</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Registra clientes particulares, restaurantes o cuentas VIP para facturación y Quick Sell.</p>
+            </header>
+
+            <form id="client-form" class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
+              <div class="md:col-span-4 flex flex-col gap-1.5">
+                <label for="client-name" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Nombre / Razón Social</label>
+                <input id="client-name" type="text" required placeholder="Ej. Restaurante La Cava" class="w-full min-h-[48px] px-4 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+              </div>
+
+              <div class="md:col-span-2 flex flex-col gap-1.5">
+                <label for="client-cuit" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">CUIT / DNI</label>
+                <input id="client-cuit" type="text" required placeholder="30-71500210-9" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+              </div>
+
+              <div class="md:col-span-2 flex flex-col gap-1.5">
+                <label for="client-phone" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Teléfono</label>
+                <input id="client-phone" type="tel" required placeholder="+54 11 4500-1122" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+              </div>
+
+              <div class="md:col-span-2 flex flex-col gap-1.5">
+                <label for="client-email" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Email</label>
+                <input id="client-email" type="email" required placeholder="contacto@lacava.com" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+              </div>
+
+              <div class="md:col-span-2">
+                <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-4 py-2.5 rounded bg-burgundy text-on-burgundy hover:bg-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Guardar</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tabla de listado de Clientes -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <th scope="col" class="px-5 py-3.5 text-light-on-surface-variant">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">Nombre / Razón Social</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3.5 text-light-on-surface-variant whitespace-nowrap">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">CUIT / DNI</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3.5 text-light-on-surface-variant whitespace-nowrap">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">Teléfono</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3.5 text-light-on-surface-variant">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">Email</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="clients-table-body" class="divide-y divide-light-outline-variant">
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-5 py-4 text-light-on-surface">
+                      <span class="font-title text-title-md" data-design-text-token="title-md">Restaurante El Mirador</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-mono text-mono-md" data-design-text-token="mono-md">30-71429811-4</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">+54 11 4823-9100</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">compras@elmirador.com.ar</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-5 py-4 text-light-on-surface">
+                      <span class="font-title text-title-md" data-design-text-token="title-md">María Laura Gómez</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-mono text-mono-md" data-design-text-token="mono-md">27-29845120-8</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">+54 11 5541-3312</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">mlaura.gomez@gmail.com</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-5 py-4 text-light-on-surface">
+                      <span class="font-title text-title-md" data-design-text-token="title-md">Hotel Los Andes</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-mono text-mono-md" data-design-text-token="mono-md">30-69541208-9</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">+54 261 420-8840</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">administracion@hotellosandes.com</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-5 py-4 text-light-on-surface">
+                      <span class="font-title text-title-md" data-design-text-token="title-md">Julián Echeverría</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-mono text-mono-md" data-design-text-token="mono-md">20-34112904-3</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">+54 11 6204-7719</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">julian.echeverria@correo.com</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB PANEL 2: PROVEEDORES (hidden by default) -->
+        <section id="panel-proveedores" hidden role="tabpanel" aria-labelledby="tab-proveedores" class="flex flex-col gap-gutter-lg">
+          <!-- Formulario rápido de alta de Proveedor -->
+          <div class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="pb-gutter-sm border-b border-light-outline-variant">
+              <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Alta Rápida de Proveedor / Bodega</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Agrega bodegas y distribuidores para reposición de inventario.</p>
+            </header>
+
+            <form id="supplier-form" class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
+              <div class="md:col-span-4 flex flex-col gap-1.5">
+                <label for="supplier-winery" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Bodega</label>
+                <input id="supplier-winery" type="text" required placeholder="Ej. Bodega Rutini Wines" class="w-full min-h-[48px] px-4 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+              </div>
+
+              <div class="md:col-span-3 flex flex-col gap-1.5">
+                <label for="supplier-contact" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Contacto Comercial</label>
+                <input id="supplier-contact" type="text" required placeholder="Nombre y apellido" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+              </div>
+
+              <div class="md:col-span-2 flex flex-col gap-1.5">
+                <label for="supplier-phone" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Teléfono</label>
+                <input id="supplier-phone" type="tel" required placeholder="+54 261 480-2200" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+              </div>
+
+              <div class="md:col-span-1 flex flex-col gap-1.5">
+                <label for="supplier-cuit" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">CUIT</label>
+                <input id="supplier-cuit" type="text" required placeholder="30-50000000-1" class="w-full min-h-[48px] px-2.5 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+              </div>
+
+              <div class="md:col-span-2">
+                <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-4 py-2.5 rounded bg-burgundy text-on-burgundy hover:bg-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_business</span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Guardar</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tabla de listado de Proveedores -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <th scope="col" class="px-5 py-3.5 text-light-on-surface-variant">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">Bodega</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3.5 text-light-on-surface-variant">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">Contacto Comercial</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3.5 text-light-on-surface-variant whitespace-nowrap">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">Teléfono</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3.5 text-light-on-surface-variant whitespace-nowrap">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">CUIT</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="suppliers-table-body" class="divide-y divide-light-outline-variant">
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-5 py-4 text-light-on-surface">
+                      <span class="font-title text-title-md" data-design-text-token="title-md">Bodega Catena Zapata</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">Rodrigo Álvarez</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">+54 261 413-1100</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-mono text-mono-md" data-design-text-token="mono-md">30-51829401-2</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-5 py-4 text-light-on-surface">
+                      <span class="font-title text-title-md" data-design-text-token="title-md">Cheval des Andes</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">Valeria Domínguez</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">+54 261 498-7200</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-mono text-mono-md" data-design-text-token="mono-md">30-70941288-5</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-5 py-4 text-light-on-surface">
+                      <span class="font-title text-title-md" data-design-text-token="title-md">Bodega Chacra Patagonia</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">Federico Méndez</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-body text-body-md" data-design-text-token="body-md">+54 298 442-6500</span>
+                    </td>
+                    <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap">
+                      <span class="font-mono text-mono-md" data-design-text-token="mono-md">30-71024891-7</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      var openBtn = document.getElementById('open-sidebar-btn');
+      var closeBtn = document.getElementById('close-sidebar-btn');
+
+      function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      if (openBtn) openBtn.addEventListener('click', openSidebar);
+      if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+      if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+      // Tabs switching
+      var tabClientes = document.getElementById('tab-clientes');
+      var tabProveedores = document.getElementById('tab-proveedores');
+      var panelClientes = document.getElementById('panel-clientes');
+      var panelProveedores = document.getElementById('panel-proveedores');
+
+      function selectTab(activeTab) {
+        if (activeTab === 'clientes') {
+          tabClientes.setAttribute('aria-selected', 'true');
+          tabClientes.className = 'inline-flex items-center gap-gutter-sm min-h-[44px] px-5 py-2 rounded bg-burgundy text-on-burgundy font-label text-label-lg transition-colors duration-state-change';
+          tabProveedores.setAttribute('aria-selected', 'false');
+          tabProveedores.className = 'inline-flex items-center gap-gutter-sm min-h-[44px] px-5 py-2 rounded bg-transparent text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change';
+          panelClientes.hidden = false;
+          panelProveedores.hidden = true;
+        } else {
+          tabProveedores.setAttribute('aria-selected', 'true');
+          tabProveedores.className = 'inline-flex items-center gap-gutter-sm min-h-[44px] px-5 py-2 rounded bg-burgundy text-on-burgundy font-label text-label-lg transition-colors duration-state-change';
+          tabClientes.setAttribute('aria-selected', 'false');
+          tabClientes.className = 'inline-flex items-center gap-gutter-sm min-h-[44px] px-5 py-2 rounded bg-transparent text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change';
+          panelProveedores.hidden = false;
+          panelClientes.hidden = true;
+        }
+      }
+
+      if (tabClientes) tabClientes.addEventListener('click', function () { selectTab('clientes'); });
+      if (tabProveedores) tabProveedores.addEventListener('click', function () { selectTab('proveedores'); });
+    })();
+  </script>
+
+<script src="app.js"></script>
+</body></html>

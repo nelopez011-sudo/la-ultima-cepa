@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="es">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio de Sesión — Vinoteca La Última Cepa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5bec9985c3ecb838===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'burgundy': '#4A1525',
+        'on-burgundy': '#FFFFFF',
+        'burgundy-hover': '#5E1D31',
+        'gold-accent': '#C9A25D',
+        'on-gold-accent': '#271900',
+        'cream-accent': '#F5EBD6',
+        'on-cream-accent': '#4A1525',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'light-primary': '#4A1525',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFECEE',
+        'light-on-primary-container': '#4A1525',
+        'light-secondary': '#78591B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5EBD6',
+        'light-on-secondary-container': '#422D00',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F7F6F5',
+        'light-on-background': '#201A1B',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#201A1B',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF9F8',
+        'light-surface-container': '#F3F1F0',
+        'light-surface-container-high': '#EBE8E6',
+        'light-surface-container-highest': '#E3DFDD',
+        'light-on-surface-variant': '#524346',
+        'light-outline': '#847375',
+        'light-outline-variant': '#E2DCDD',
+        'dark-primary': '#FFB1C2',
+        'dark-on-primary': '#541D2D',
+        'dark-primary-container': '#4A1525',
+        'dark-on-primary-container': '#FFD9DF',
+        'dark-secondary': '#EAC078',
+        'dark-on-secondary': '#422D00',
+        'dark-secondary-container': '#5E4203',
+        'dark-on-secondary-container': '#FFEED8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#181213',
+        'dark-on-background': '#ECDFE0',
+        'dark-surface': '#201A1B',
+        'dark-on-surface': '#ECDFE0',
+        'dark-surface-container-lowest': '#120D0E',
+        'dark-surface-container-low': '#201A1B',
+        'dark-surface-container': '#251E1F',
+        'dark-surface-container-high': '#2F2829',
+        'dark-surface-container-highest': '#3A3334',
+        'dark-on-surface-variant': '#D7C1C4',
+        'dark-outline': '#9F8C8F',
+        'dark-outline-variant': '#524346',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+
+  <main class="min-h-[1024px] flex flex-col items-center justify-center px-gutter-md py-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="w-full max-w-[440px] flex flex-col gap-gutter-md">
+
+      <!-- Login Card -->
+      <section aria-labelledby="login-title" class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+        <!-- Burgundy Brand Header -->
+        <header class="bg-burgundy text-on-burgundy px-gutter-lg py-gutter-xl flex flex-col items-center text-center gap-gutter-sm border-b border-light-outline-variant">
+          <div class="w-12 h-12 rounded bg-cream-accent flex items-center justify-center text-burgundy">
+            <span class="material-symbols-outlined text-[26px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">wine_bar</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h1 id="login-title" class="font-headline text-headline-md text-on-burgundy text-balance" data-design-text-token="headline-md">Vinoteca La Última Cepa</h1>
+            <p class="font-body text-body-md text-cream-accent text-pretty" data-design-text-token="body-md">Sistema de Gestión de Inventario</p>
+          </div>
+        </header>
+
+        <!-- Form Body -->
+        <div class="p-gutter-lg sm:p-gutter-xl">
+          <form id="login-form" class="flex flex-col gap-gutter-md" novalidate>
+            <!-- Usuario -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="login-usuario" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Usuario</label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">person</span>
+                <input id="login-usuario" name="usuario" type="text" autocomplete="username" value=" " placeholder="Ingresa tu usuario" class="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-lg placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-burgundy focus:border-burgundy transition-colors duration-state-change ease-state-change">
+              </div>
+            </div>
+
+            <!-- Contraseña -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="login-password" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Contraseña</label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" value="" placeholder="Ingresa tu contraseña" class="w-full min-h-[48px] pl-11 pr-12 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-lg placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-burgundy focus:border-burgundy transition-colors duration-state-change ease-state-change">
+                <button id="toggle-password-btn" type="button" aria-label="Mostrar contraseña" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy transition-colors duration-state-change ease-state-change">
+                  <span id="toggle-password-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Primary Submit Button -->
+            <button id="login-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-5 py-3 rounded bg-burgundy text-on-burgundy hover:bg-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent transition-colors duration-state-change ease-state-change">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Ingresar al Sistema</span>
+            </button>
+
+            <!-- Error Message Container -->
+            <div id="login-error-box" role="alert" aria-live="polite" hidden class="...">
+              <span class="material-symbols-outlined text-[20px] text-light-error shrink-0" aria-hidden="true">error</span>
+              <p id="login-error-text" class="font-body text-body-md text-light-on-error-container" data-design-text-token="body-md">Usuario o contraseña incorrectos</p>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Subtle Footer Note -->
+      <footer class="text-center">
+        <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+          Acceso exclusivo para personal autorizado · Mostrador y Administración
+        </p>
+      </footer>
+
+    </div>
+  </main>
+
+ <script>
+    (function () {
+      const passwordInput = document.getElementById('login-password');
+      const toggleBtn = document.getElementById('toggle-password-btn');
+      const toggleIcon = document.getElementById('toggle-password-icon');
+
+      if (toggleBtn && passwordInput && toggleIcon) {
+        toggleBtn.addEventListener('click', function () {
+          const isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        });
+      }
+    })();
+  </script>
+
+
+<script src="app.js"></script>
+</body></html>
