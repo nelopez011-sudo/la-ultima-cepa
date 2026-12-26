@@ -1387,3 +1387,11 @@ document.addEventListener('DOMContentLoaded', () => {
   actualizarBadgeConexion();
   if (navigator.onLine) sincronizarVentasPendientes();
 });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => {
+      console.warn('No se pudo registrar el Service Worker:', err);
+    });
+  });
+}
