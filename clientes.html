@@ -156,7 +156,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-background/40 z-30 hidden lg:hidden" aria-hidden="true"></div>
 
     <!-- Fixed Left Sidebar (Identical Shell) -->
-    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[264px] shrink-0 min-h-[1024px] bg-burgundy text-on-burgundy flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+   <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[264px] shrink-0 h-screen bg-burgundy text-on-burgundy flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 transition-transform duration-surface-enter ease-surface-enter">
       <div>
         <!-- Brand Logo / Title -->
         <div class="px-gutter-lg py-gutter-lg border-b border-on-burgundy/15 flex items-center justify-between gap-gutter-sm">
@@ -271,6 +271,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </header>
 
             <form id="client-form" class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
+              <input type="hidden" id="client-id-edit" value="">
               <div class="md:col-span-4 flex flex-col gap-1.5">
                 <label for="client-name" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Nombre / Razón Social</label>
                 <input id="client-name" type="text" required placeholder="Ej. Restaurante La Cava" class="w-full min-h-[48px] px-4 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
@@ -294,10 +295,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="md:col-span-2">
                 <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-4 py-2.5 rounded bg-burgundy text-on-burgundy hover:bg-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
-                  <span class="font-label text-label-md" data-design-text-token="label-md">Guardar</span>
+                  <span id="client-submit-text" class="font-label text-label-md" data-design-text-token="label-md">Guardar</span>
                 </button>
               </div>
             </form>
+          </div>
+
+          <div class="mb-3 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
+            <input id="client-search" type="search" placeholder="Buscar cliente por nombre, CUIT/DNI o email..." class="w-full sm:max-w-sm min-h-[42px] px-4 py-2 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+            <button id="client-cancel-edit" type="button" hidden class="px-3 py-2 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container">
+              Cancelar edición
+            </button>
           </div>
 
           <!-- Tabla de listado de Clientes -->
@@ -317,6 +325,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     </th>
                     <th scope="col" class="px-5 py-3.5 text-light-on-surface-variant">
                       <span class="font-label text-label-md" data-design-text-token="label-md">Email</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3.5 text-center text-light-on-surface-variant whitespace-nowrap">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">Acciones</span>
                     </th>
                   </tr>
                 </thead>
@@ -393,33 +404,42 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </header>
 
             <form id="supplier-form" class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
-              <div class="md:col-span-4 flex flex-col gap-1.5">
-                <label for="supplier-winery" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Bodega</label>
-                <input id="supplier-winery" type="text" required placeholder="Ej. Bodega Rutini Wines" class="w-full min-h-[48px] px-4 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
-              </div>
+              <input type="hidden" id="supplier-id-edit" value="">
+              
+            <div class="md:col-span-3 flex flex-col gap-1.5">
+              <label for="supplier-winery" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Bodega</label>
+              <input id="supplier-winery" type="text" required placeholder="Ej. Bodega Rutini Wines" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+            </div>
+            
+            <div class="md:col-span-3 flex flex-col gap-1.5">
+              <label for="supplier-contact" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Contacto Comercial</label>
+              <input id="supplier-contact" type="text" required placeholder="Nombre y apellido" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+            </div>
+            
+            <div class="md:col-span-2 flex flex-col gap-1.5">
+              <label for="supplier-phone" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Teléfono</label>
+              <input id="supplier-phone" type="tel" required placeholder="+54 261 480-2200" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+            </div>
+            
+            <div class="md:col-span-2 flex flex-col gap-1.5">
+              <label for="supplier-cuit" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">CUIT</label>
+              <input id="supplier-cuit" type="text" required placeholder="30-50000000-1" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+            </div>
+            
+            <div class="md:col-span-2">
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-4 py-2.5 rounded bg-burgundy text-on-burgundy hover:bg-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_business</span>
+                <span id="supplier-submit-text" class="font-label text-label-md" data-design-text-token="label-md">Guardar</span>
+              </button>
+            </div>
+          </form>
+        </div>
 
-              <div class="md:col-span-3 flex flex-col gap-1.5">
-                <label for="supplier-contact" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Contacto Comercial</label>
-                <input id="supplier-contact" type="text" required placeholder="Nombre y apellido" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
-              </div>
-
-              <div class="md:col-span-2 flex flex-col gap-1.5">
-                <label for="supplier-phone" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Teléfono</label>
-                <input id="supplier-phone" type="tel" required placeholder="+54 261 480-2200" class="w-full min-h-[48px] px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
-              </div>
-
-              <div class="md:col-span-1 flex flex-col gap-1.5">
-                <label for="supplier-cuit" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">CUIT</label>
-                <input id="supplier-cuit" type="text" required placeholder="30-50000000-1" class="w-full min-h-[48px] px-2.5 py-2.5 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
-              </div>
-
-              <div class="md:col-span-2">
-                <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-4 py-2.5 rounded bg-burgundy text-on-burgundy hover:bg-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent transition-colors duration-state-change">
-                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_business</span>
-                  <span class="font-label text-label-md" data-design-text-token="label-md">Guardar</span>
-                </button>
-              </div>
-            </form>
+          <div class="mb-3 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
+            <input id="supplier-search" type="search" placeholder="Buscar proveedor por bodega, contacto o CUIT..." class="w-full sm:max-w-sm min-h-[42px] px-4 py-2 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-burgundy focus:ring-2 focus:ring-burgundy/20 focus:outline-none">
+            <button id="supplier-cancel-edit" type="button" hidden class="px-3 py-2 rounded border border-light-outline-variant text-label-md text-light-on-surface-variant hover:bg-light-surface-container">
+              Cancelar edición
+            </button>
           </div>
 
           <!-- Tabla de listado de Proveedores -->
@@ -439,6 +459,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     </th>
                     <th scope="col" class="px-5 py-3.5 text-light-on-surface-variant whitespace-nowrap">
                       <span class="font-label text-label-md" data-design-text-token="label-md">CUIT</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3.5 text-center text-light-on-surface-variant whitespace-nowrap">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">Acciones</span>
                     </th>
                   </tr>
                 </thead>

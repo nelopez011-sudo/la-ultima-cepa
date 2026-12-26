@@ -156,7 +156,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-background/40 z-30 hidden lg:hidden" aria-hidden="true"></div>
 
     <!-- Fixed Left Sidebar (Identical Shell) -->
-    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[264px] shrink-0 min-h-[1024px] bg-burgundy text-on-burgundy flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[264px] shrink-0 h-screen bg-burgundy text-on-burgundy flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 transition-transform duration-surface-enter ease-surface-enter">
       <div>
         <!-- Brand Logo / Title -->
         <div class="px-gutter-lg py-gutter-lg border-b border-on-burgundy/15 flex items-center justify-between gap-gutter-sm">

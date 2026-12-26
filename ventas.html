@@ -155,7 +155,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-background/40 z-30 hidden lg:hidden" aria-hidden="true"></div>
 
     <!-- Fixed Left Sidebar (Identical Shell) -->
-    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[264px] shrink-0 min-h-[1024px] bg-burgundy text-on-burgundy flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[264px] shrink-0 h-screen bg-burgundy text-on-burgundy flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 transition-transform duration-surface-enter ease-surface-enter">
       <div>
         <!-- Brand Logo / Title -->
         <div class="px-gutter-lg py-gutter-lg border-b border-on-burgundy/15 flex items-center justify-between gap-gutter-sm">
@@ -243,6 +243,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-label text-label-md" data-design-text-token="label-md">En línea</span>
           </span>
         </div>
+
       </header>
 
       <!-- Main Content -->
@@ -360,9 +361,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <!-- Right Column: Comprobante Interno No Fiscal Preview Card -->
           <aside aria-label="Vista previa de comprobante" class="xl:col-span-4 bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
             <header class="pb-gutter-md border-b border-dashed border-light-outline-variant flex flex-col gap-1 text-center">
-              <span class="font-label text-label-sm text-burgundy uppercase tracking-wider" data-design-text-token="label-sm">Comprobante Interno No Fiscal</span>
+              <span class="font-label text-label-sm text-burgundy uppercase tracking-wider" data-design-text-token="label-sm">Documento No Fiscal · Comprobante Interno</span>
               <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">La Última Cepa</h2>
-              <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Ticket #0001-0482</span>
+              <span id="ticket-numero" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Ticket #0001-0000</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Atendido por: <strong id="ticket-empleado" class="text-light-on-surface font-medium">-</strong></span>
             </header>
 
             <!-- Metadata: Fecha y Cliente -->
@@ -395,6 +397,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button id="print-pdf-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-5 py-3 rounded border border-burgundy bg-cream-accent text-on-cream-accent hover:bg-light-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>
               <span class="font-label text-label-lg" data-design-text-token="label-lg">Imprimir / PDF</span>
+            </button>
+
+            <button type="button" onclick="abrirModalCierreCaja()" class="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 mt-2 rounded border border-burgundy text-burgundy hover:bg-burgundy hover:text-on-burgundy font-label text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">point_of_sale</span>
+              <span>Cerrar Caja</span>
             </button>
 
             <p id="print-feedback" hidden class="text-center font-label text-label-sm text-success" data-design-text-token="label-sm">

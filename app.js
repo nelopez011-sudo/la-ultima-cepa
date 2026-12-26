@@ -480,146 +480,228 @@ function actualizarFechaTicket() {
   dateEl.textContent = `${fecha} · ${hora}`;
 }
 
+const ticketEmpEl = document.getElementById('ticket-empleado');
+const empleadoActual = obtenerSesionEmpleado();
+if (ticketEmpEl && empleadoActual) {
+  ticketEmpEl.textContent = empleadoActual.nombre_completo;
+}
+
 document.addEventListener('DOMContentLoaded', cargarPaginaVentas);
 
 // ==========================================
-// MÓDULO: CLIENTES Y PROVEEDORES (clientes.html)
+// MÓDULO UNIFICADO: CLIENTES Y PROVEEDORES (clientes.html)
 // ==========================================
+
+const CONFIG_ENTIDADES = {
+  clientes: {
+    tabla: 'cliente',
+    pk: 'id_cliente',
+    formId: 'client-form',
+    tbodyId: 'clients-table-body',
+    idEditInput: 'client-id-edit',
+    submitTextId: 'client-submit-text',
+    cancelBtnId: 'client-cancel-edit',
+    searchId: 'client-search',
+    vacioTexto: 'Todavía no hay clientes registrados.',
+    errorEliminar: 'No se puede eliminar este cliente (es posible que tenga ventas asociadas).',
+    campos: [
+      { col: 'nombre_razon_social', input: 'client-name', clase: 'px-5 py-4 text-light-on-surface', span: 'font-title text-title-md' },
+      { col: 'cuit_dni', input: 'client-cuit', clase: 'px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap', span: 'font-mono text-mono-md' },
+      { col: 'telefono', input: 'client-phone', clase: 'px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap', span: 'font-body text-body-md' },
+      { col: 'email', input: 'client-email', clase: 'px-5 py-4 text-light-on-surface-variant', span: 'font-body text-body-md' }
+    ],
+    datos: []
+  },
+  proveedores: {
+    tabla: 'proveedor',
+    pk: 'id_proveedor',
+    formId: 'supplier-form',
+    tbodyId: 'suppliers-table-body',
+    idEditInput: 'supplier-id-edit',
+    submitTextId: 'supplier-submit-text',
+    cancelBtnId: 'supplier-cancel-edit',
+    searchId: 'supplier-search',
+    vacioTexto: 'Todavía no hay proveedores registrados.',
+    errorEliminar: 'No se puede eliminar este proveedor (es posible que tenga vinos asociados).',
+    campos: [
+      { col: 'nombre_bodega', input: 'supplier-winery', clase: 'px-5 py-4 text-light-on-surface', span: 'font-title text-title-md' },
+      { col: 'contacto_comercial', input: 'supplier-contact', clase: 'px-5 py-4 text-light-on-surface-variant', span: 'font-body text-body-md' },
+      { col: 'telefono', input: 'supplier-phone', clase: 'px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap', span: 'font-body text-body-md' },
+      { col: 'cuit', input: 'supplier-cuit', clase: 'px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap', span: 'font-mono text-mono-md' }
+    ],
+    datos: []
+  }
+};
 
 async function cargarPaginaClientes() {
   const clientForm = document.getElementById('client-form');
   const supplierForm = document.getElementById('supplier-form');
   if (!clientForm && !supplierForm) return; // No estamos en clientes.html
 
-  await cargarClientes();
-  await cargarProveedores();
-
-  if (clientForm) clientForm.addEventListener('submit', manejarGuardarCliente);
-  if (supplierForm) supplierForm.addEventListener('submit', manejarGuardarProveedor);
+  for (const tipo of Object.keys(CONFIG_ENTIDADES)) {
+    inicializarEntidad(tipo);
+    await cargarEntidad(tipo);
+  }
 }
 
-async function cargarClientes() {
-  const tbody = document.getElementById('clients-table-body');
+function inicializarEntidad(tipo) {
+  const cfg = CONFIG_ENTIDADES[tipo];
+  const form = document.getElementById(cfg.formId);
+  if (!form) return;
+
+  // Buscador en tiempo real
+  const searchInput = document.getElementById(cfg.searchId);
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtrados = cfg.datos.filter(item =>
+        cfg.campos.some(c => String(item[c.col] ?? '').toLowerCase().includes(q))
+      );
+      renderizarEntidad(tipo, filtrados);
+    });
+  }
+
+  // Botón cancelar edición
+  const cancelBtn = document.getElementById(cfg.cancelBtnId);
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => limpiarFormularioEntidad(tipo));
+  }
+
+  // Guardar nuevo o actualizar existente
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const idEdit = document.getElementById(cfg.idEditInput)?.value;
+    const payload = {};
+
+    cfg.campos.forEach(c => {
+      const el = document.getElementById(c.input);
+      payload[c.col] = el ? el.value.trim() : '';
+    });
+
+    const primerCampo = cfg.campos[0].col;
+    if (!payload[primerCampo]) return;
+
+    const query = idEdit
+      ? db.from(cfg.tabla).update(payload).eq(cfg.pk, Number(idEdit))
+      : db.from(cfg.tabla).insert([payload]);
+
+    const { error } = await query;
+    if (error) {
+      console.error(`Error al guardar en ${cfg.tabla}:`, error.message);
+      alert(`Error al guardar: ${error.message}`);
+      return;
+    }
+
+    limpiarFormularioEntidad(tipo);
+    await cargarEntidad(tipo);
+  });
+}
+
+async function cargarEntidad(tipo) {
+  const cfg = CONFIG_ENTIDADES[tipo];
+  const tbody = document.getElementById(cfg.tbodyId);
   if (!tbody) return;
 
-  const { data: clientes, error } = await db
-    .from('cliente')
+  const { data, error } = await db
+    .from(cfg.tabla)
     .select('*')
-    .order('id_cliente', { ascending: false });
+    .order(cfg.pk, { ascending: false });
 
   if (error) {
-    console.error('Error al cargar clientes:', error.message);
+    console.error(`Error al cargar ${cfg.tabla}:`, error.message);
     return;
   }
 
-  if (!clientes || clientes.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-6 text-center text-light-on-surface-variant">Todavía no hay clientes registrados.</td></tr>`;
+  cfg.datos = data || [];
+  renderizarEntidad(tipo, cfg.datos);
+}
+
+function renderizarEntidad(tipo, lista) {
+  const cfg = CONFIG_ENTIDADES[tipo];
+  const tbody = document.getElementById(cfg.tbodyId);
+  if (!tbody) return;
+
+  if (!lista || lista.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-6 text-center text-light-on-surface-variant">${cfg.vacioTexto}</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = clientes.map(c => {
-    const nombre = c.nombre_razon_social ?? c.razon_social ?? c.nombre ?? '-';
-    const cuit = c.cuit_dni ?? c.cuit ?? c.dni ?? '-';
-    const telefono = c.telefono ?? '-';
-    const email = c.email ?? c.correo ?? '-';
+  tbody.innerHTML = lista.map(item => {
+    const id = item[cfg.pk];
+    const celdas = cfg.campos.map(c => `
+      <td class="${c.clase}">
+        <span class="${c.span}">${item[c.col] ?? '-'}</span>
+      </td>
+    `).join('');
 
     return `
       <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
-        <td class="px-5 py-4 text-light-on-surface"><span class="font-title text-title-md">${nombre}</span></td>
-        <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap"><span class="font-mono text-mono-md">${cuit}</span></td>
-        <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap"><span class="font-body text-body-md">${telefono}</span></td>
-        <td class="px-5 py-4 text-light-on-surface-variant"><span class="font-body text-body-md">${email}</span></td>
+        ${celdas}
+        <td class="px-5 py-4 text-center whitespace-nowrap">
+          <div class="inline-flex items-center gap-2">
+            <button type="button" onclick="prepararEdicionEntidad('${tipo}', ${id})" class="px-2.5 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface hover:bg-light-surface-container">
+              Editar
+            </button>
+            <button type="button" onclick="eliminarEntidad('${tipo}', ${id})" class="px-2.5 py-1 rounded bg-light-error-container text-light-on-error-container text-label-sm hover:opacity-80">
+              Eliminar
+            </button>
+          </div>
+        </td>
       </tr>
     `;
   }).join('');
 }
 
-async function manejarGuardarCliente(e) {
-  e.preventDefault();
+function prepararEdicionEntidad(tipo, id) {
+  const cfg = CONFIG_ENTIDADES[tipo];
+  const item = cfg.datos.find(x => x[cfg.pk] === id);
+  if (!item) return;
 
-  const nombre = document.getElementById('client-name').value.trim();
-  const cuit = document.getElementById('client-cuit').value.trim();
-  const telefono = document.getElementById('client-phone').value.trim();
-  const email = document.getElementById('client-email').value.trim();
-  if (!nombre) return;
+  const editInput = document.getElementById(cfg.idEditInput);
+  if (editInput) editInput.value = id;
 
-  const { error } = await db.from('cliente').insert([{
-    nombre_razon_social: nombre,
-    cuit_dni: cuit,
-    telefono,
-    email
-  }]);
+  cfg.campos.forEach(c => {
+    const el = document.getElementById(c.input);
+    if (el) el.value = item[c.col] ?? '';
+  });
 
-  if (error) {
-    console.error('Error al guardar cliente:', error.message);
-    alert(`Error al guardar cliente: ${error.message}`);
-    return;
-  }
+  const btnText = document.getElementById(cfg.submitTextId);
+  if (btnText) btnText.textContent = 'Actualizar';
+  const cancelBtn = document.getElementById(cfg.cancelBtnId);
+  if (cancelBtn) cancelBtn.hidden = false;
 
-  document.getElementById('client-form').reset();
-  await cargarClientes();
+  document.getElementById(cfg.campos[0].input)?.focus();
 }
 
-async function cargarProveedores() {
-  const tbody = document.getElementById('suppliers-table-body');
-  if (!tbody) return;
+function limpiarFormularioEntidad(tipo) {
+  const cfg = CONFIG_ENTIDADES[tipo];
+  const form = document.getElementById(cfg.formId);
+  if (form) form.reset();
 
-  const { data: proveedores, error } = await db
-    .from('proveedor')
-    .select('*')
-    .order('id_proveedor', { ascending: false });
-
-  if (error) {
-    console.error('Error al cargar proveedores:', error.message);
-    return;
-  }
-
-  if (!proveedores || proveedores.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-6 text-center text-light-on-surface-variant">Todavía no hay proveedores registrados.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = proveedores.map(p => {
-    const bodega = p.nombre_bodega ?? p.bodega ?? p.razon_social ?? p.nombre ?? '-';
-    const contacto = p.contacto_comercial ?? p.contacto ?? '-';
-    const telefono = p.telefono ?? '-';
-    const cuit = p.cuit ?? p.cuit_dni ?? '-';
-
-    return `
-      <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
-        <td class="px-5 py-4 text-light-on-surface"><span class="font-title text-title-md">${bodega}</span></td>
-        <td class="px-5 py-4 text-light-on-surface-variant"><span class="font-body text-body-md">${contacto}</span></td>
-        <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap"><span class="font-body text-body-md">${telefono}</span></td>
-        <td class="px-5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap"><span class="font-mono text-mono-md">${cuit}</span></td>
-      </tr>
-    `;
-  }).join('');
+  const editInput = document.getElementById(cfg.idEditInput);
+  if (editInput) editInput.value = '';
+  const btnText = document.getElementById(cfg.submitTextId);
+  if (btnText) btnText.textContent = 'Guardar';
+  const cancelBtn = document.getElementById(cfg.cancelBtnId);
+  if (cancelBtn) cancelBtn.hidden = true;
 }
 
-async function manejarGuardarProveedor(e) {
-  e.preventDefault();
+async function eliminarEntidad(tipo, id) {
+  const cfg = CONFIG_ENTIDADES[tipo];
+  if (!confirm(`¿Seguro que querés eliminar este registro de ${cfg.tabla}?`)) return;
 
-  const bodega = document.getElementById('supplier-winery').value.trim();
-  const contacto = document.getElementById('supplier-contact').value.trim();
-  const telefono = document.getElementById('supplier-phone').value.trim();
-  const cuit = document.getElementById('supplier-cuit').value.trim();
-  if (!bodega) return;
-
-  const { error } = await db.from('proveedor').insert([{
-  nombre_bodega: bodega,
-  contacto_comercial: contacto,
-  telefono,
-  cuit
-}]);
+  const { error } = await db
+    .from(cfg.tabla)
+    .delete()
+    .eq(cfg.pk, id);
 
   if (error) {
-    console.error('Error al guardar proveedor:', error.message);
-    alert(`Error al guardar proveedor: ${error.message}`);
+    console.error(`Error al eliminar de ${cfg.tabla}:`, error.message);
+    alert(cfg.errorEliminar);
     return;
   }
 
-  document.getElementById('supplier-form').reset();
-  await cargarProveedores();
+  await cargarEntidad(tipo);
 }
 
 document.addEventListener('DOMContentLoaded', cargarPaginaClientes);
@@ -660,6 +742,16 @@ async function cargarReporteStockBajo(tbody) {
 
   const kpiReponer = document.getElementById('kpi-reponer-total');
   if (kpiReponer) kpiReponer.textContent = bajos.length;
+
+  const badgeCriticas = document.getElementById('badge-criticas');
+  if (badgeCriticas) {
+    badgeCriticas.textContent = `${bajos.length} crítica${bajos.length === 1 ? '' : 's'}`;
+  }
+
+  const fechaHoyEl = document.getElementById('reporte-fecha-hoy');
+  if (fechaHoyEl) {
+    fechaHoyEl.textContent = new Date().toLocaleDateString('es-AR');
+  }
 
   if (!tbody) return;
 
@@ -864,9 +956,9 @@ function aplicarPermisosRol() {
 
   const rol = (empleado.rol_permiso || '').toUpperCase();
 
-  // Restricciones para rol VENDEDOR
+  // Restricciones para rol VENDEDOR (solo Reportes queda bloqueado)
   if (rol === 'VENDEDOR') {
-    const paginasSoloAdmin = ['mermas.html', 'reportes.html'];
+    const paginasSoloAdmin = ['reportes.html'];
 
     // 1. Ocultar enlaces en el menú lateral
     document.querySelectorAll('a[href]').forEach(link => {
@@ -889,3 +981,280 @@ document.addEventListener('DOMContentLoaded', () => {
   aplicarPermisosRol();
 });
 
+// ==========================================
+// MÓDULO: CATÁLOGO Y STOCK COMPLETO (dashboard.html - RF02)
+// ==========================================
+
+let productosCatalogoCache = [];
+
+function esAdmin() {
+  const emp = typeof obtenerSesionEmpleado === 'function' ? obtenerSesionEmpleado() : null;
+  return !emp || String(emp.rol_permiso || '').toUpperCase() !== 'VENDEDOR';
+}
+
+async function cargarCatalogoDashboard() {
+  const tbody = document.getElementById('catalog-table-body');
+  if (!tbody) return;
+
+  const admin = esAdmin();
+  const btnNuevo = document.getElementById('open-new-product-btn');
+  const thAcciones = document.getElementById('th-acciones-catalogo');
+  if (btnNuevo) btnNuevo.hidden = !admin;
+  if (thAcciones) thAcciones.hidden = !admin;
+
+  const { data: productos, error } = await db
+    .from('producto')
+    .select('*')
+    .order('id_producto', { ascending: true });
+
+  if (error) {
+    console.error('Error al cargar catálogo:', error.message);
+    return;
+  }
+
+  productosCatalogoCache = productos || [];
+
+  // Actualizar KPIs
+  const totalEtiquetas = productosCatalogoCache.length;
+  const totalBotellas = productosCatalogoCache.reduce((acc, p) => acc + Number(p.stock_actual || 0), 0);
+  const stockBajo = productosCatalogoCache.filter(p => Number(p.stock_actual) <= Number(p.stock_minimo_reorden || 6)).length;
+
+  const elLabels = document.getElementById('metric-labels');
+  const elBottles = document.getElementById('metric-bottles');
+  const elAlerts = document.getElementById('metric-alerts');
+  if (elLabels) elLabels.textContent = totalEtiquetas;
+  if (elBottles) elBottles.textContent = totalBotellas;
+  if (elAlerts) elAlerts.textContent = stockBajo;
+
+  renderizarTablaCatalogo(productosCatalogoCache, admin);
+}
+
+function renderizarTablaCatalogo(lista, admin) {
+  const tbody = document.getElementById('catalog-table-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = lista.map(p => {
+    const stock = Number(p.stock_actual || 0);
+    const min = Number(p.stock_minimo_reorden || 6);
+    const bajo = stock <= min;
+    const precioFmt = '$' + Number(p.precio_venta || 0).toLocaleString('es-AR');
+
+    const badgeEstado = bajo
+      ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container"><span class="material-symbols-outlined text-[14px]">warning</span><span class="font-label text-label-sm">Stock Bajo</span></span>`
+      : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container"><span class="w-2 h-2 rounded-full bg-success"></span><span class="font-label text-label-sm">OK</span></span>`;
+
+    const celdaAcciones = admin ? `
+      <td class="px-2.5 xl:px-3.5 py-4 text-center whitespace-nowrap">
+        <div class="inline-flex items-center gap-1.5">
+          <button type="button" onclick="abrirEdicionProducto(${p.id_producto})" class="px-2.5 py-1 rounded border border-light-outline-variant text-label-sm text-light-on-surface hover:bg-light-surface-container">Editar</button>
+          <button type="button" onclick="ingresoStockRapido(${p.id_producto})" class="px-2.5 py-1 rounded bg-cream-accent text-on-cream-accent text-label-sm hover:opacity-85">+ Stock</button>
+        </div>
+      </td>` : '';
+
+    return `
+      <tr data-sku="${p.codigo_sku_cb || ''}" data-name="${p.descripcion_vino || ''}" data-variety="${p.variedad || ''}" class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <td class="px-2.5 xl:px-3.5 py-4 text-light-on-surface-variant whitespace-nowrap"><span class="font-mono text-mono-md">${p.codigo_sku_cb || '-'}</span></td>
+        <td class="px-2.5 xl:px-3.5 py-4 text-light-on-surface"><span class="font-title text-title-md">${p.descripcion_vino || '-'}</span></td>
+        <td class="px-2.5 xl:px-3.5 py-4 text-light-on-surface-variant whitespace-nowrap"><span class="font-body text-body-md">${p.variedad || '-'}</span></td>
+        <td class="px-2.5 xl:px-3.5 py-4 text-light-on-surface-variant tabular-nums whitespace-nowrap"><span class="font-body text-body-md">${p.cosecha || '-'}</span></td>
+        <td class="px-2.5 xl:px-3.5 py-4 text-light-on-surface text-right tabular-nums whitespace-nowrap"><span class="font-title text-title-md">${precioFmt}</span></td>
+        <td class="px-2.5 xl:px-3.5 py-4 ${bajo ? 'text-light-error' : 'text-light-on-surface'} text-right tabular-nums whitespace-nowrap"><span class="font-title text-title-md">${stock}</span></td>
+        <td class="px-2.5 xl:px-3.5 py-4 text-light-on-surface-variant text-right tabular-nums whitespace-nowrap"><span class="font-body text-body-md">${min}</span></td>
+        <td class="px-2.5 xl:px-3.5 py-4 text-center whitespace-nowrap">${badgeEstado}</td>
+        ${celdaAcciones}
+      </tr>
+    `;
+  }).join('');
+}
+
+function abrirEdicionProducto(idProducto) {
+  const p = productosCatalogoCache.find(x => x.id_producto === idProducto);
+  if (!p) return;
+
+  document.getElementById('prod-id-edit').value = p.id_producto;
+  document.getElementById('prod-sku').value = p.codigo_sku_cb || '';
+  document.getElementById('prod-vintage').value = p.cosecha || 2022;
+  document.getElementById('prod-name').value = p.descripcion_vino || '';
+  document.getElementById('prod-variety').value = p.variedad || '';
+  document.getElementById('prod-price').value = p.precio_venta ?? 0;
+  document.getElementById('prod-stock').value = p.stock_actual ?? 0;
+  document.getElementById('prod-min-stock').value = p.stock_minimo_reorden ?? 6;
+
+  document.getElementById('modal-title').textContent = 'Editar Etiqueta';
+  document.getElementById('prod-submit-text').textContent = 'Actualizar Etiqueta';
+  document.getElementById('new-product-modal').hidden = false;
+}
+
+async function ingresoStockRapido(idProducto) {
+  const p = productosCatalogoCache.find(x => x.id_producto === idProducto);
+  if (!p) return;
+
+  const entrada = prompt(`Ingreso de mercadería para "${p.descripcion_vino}".\nStock actual: ${p.stock_actual}\n¿Cuántas botellas ingresan?`, '6');
+  if (entrada === null) return;
+  const cant = parseInt(entrada, 10);
+  if (isNaN(cant) || cant <= 0) {
+    alert('Ingresá una cantidad válida mayor a 0.');
+    return;
+  }
+
+  const { error } = await db
+    .from('producto')
+    .update({ stock_actual: Number(p.stock_actual) + cant })
+    .eq('id_producto', idProducto);
+
+  if (error) {
+    alert('Error al sumar stock: ' + error.message);
+    return;
+  }
+  await cargarCatalogoDashboard();
+}
+
+function inicializarEventosCatalogo() {
+  const form = document.getElementById('new-product-form');
+  const openBtn = document.getElementById('open-new-product-btn');
+  const modal = document.getElementById('new-product-modal');
+  if (!form || !modal) return;
+
+  if (openBtn) {
+    openBtn.addEventListener('click', () => {
+      form.reset();
+      document.getElementById('prod-id-edit').value = '';
+      document.getElementById('prod-vintage').value = 2022;
+      document.getElementById('prod-stock').value = 12;
+      document.getElementById('prod-min-stock').value = 6;
+      document.getElementById('modal-title').textContent = 'Nuevo Producto';
+      document.getElementById('prod-submit-text').textContent = 'Guardar Etiqueta';
+      modal.hidden = false;
+    });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const idEdit = document.getElementById('prod-id-edit').value;
+    const payload = {
+      codigo_sku_cb: document.getElementById('prod-sku').value.trim().toUpperCase(),
+      cosecha: parseInt(document.getElementById('prod-vintage').value, 10),
+      descripcion_vino: document.getElementById('prod-name').value.trim(),
+      variedad: document.getElementById('prod-variety').value.trim(),
+      precio_venta: parseFloat(document.getElementById('prod-price').value),
+      stock_actual: parseInt(document.getElementById('prod-stock').value, 10),
+      stock_minimo_reorden: parseInt(document.getElementById('prod-min-stock').value, 10)
+    };
+
+    const query = idEdit
+      ? db.from('producto').update(payload).eq('id_producto', Number(idEdit))
+      : db.from('producto').insert([payload]);
+
+    const { error } = await query;
+    if (error) {
+      alert('Error al guardar producto: ' + error.message);
+      return;
+    }
+
+    modal.hidden = true;
+    await cargarCatalogoDashboard();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  cargarCatalogoDashboard();
+  inicializarEventosCatalogo();
+});
+
+// ==========================================
+// MÓDULO: CIERRE DE CAJA OBLIGATORIO CON MERMAS (Solo ventas.html)
+// ==========================================
+
+function esPaginaVentas() {
+  return window.location.pathname.endsWith('ventas.html') ||
+         document.querySelector('[onclick="abrirModalCierreCaja()"]') !== null;
+}
+
+function inyectarModalCierreCaja() {
+  if (!esPaginaVentas()) return;
+  if (document.getElementById('modal-cierre-caja')) return;
+
+  const modalHTML = `
+    <div id="modal-cierre-caja" hidden role="dialog" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+      <div class="w-full max-w-md rounded-md bg-light-surface border border-light-outline-variant p-6 shadow-xl flex flex-col gap-4">
+        <header class="flex items-center justify-between border-b border-light-outline-variant pb-3">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Cierre de Caja</h2>
+          <button type="button" onclick="cerrarModalCierreCaja()" class="text-light-on-surface-variant hover:text-light-on-surface text-2xl leading-none">&times;</button>
+        </header>
+
+        <div id="cierre-resumen" class="rounded bg-light-surface-container-low border border-light-outline-variant p-3 text-body-md text-light-on-surface flex flex-col gap-1">
+          <span>Calculando movimientos del día...</span>
+        </div>
+
+        <div class="rounded border border-gold-accent/60 bg-cream-accent/40 p-4 flex flex-col gap-2">
+          <p class="font-title text-title-md text-burgundy">Control obligatorio antes de cerrar</p>
+          <p class="font-body text-body-md text-light-on-surface">
+            ¿Se produjeron <strong>roturas, descorches, mermas o pérdidas</strong> de botellas durante este turno?
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-2">
+          <button type="button" onclick="irAMermasDesdeCierre()" class="flex-1 min-h-[44px] px-4 py-2 rounded border border-burgundy text-burgundy hover:bg-burgundy/10 font-label text-label-md">
+            Sí, registrar mermas
+          </button>
+          <button type="button" onclick="confirmarCierreCajaSinMermas()" class="flex-1 min-h-[44px] px-4 py-2 rounded bg-burgundy text-on-burgundy hover:bg-burgundy-hover font-label text-label-md">
+            No, cerrar caja ahora
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+async function abrirModalCierreCaja() {
+  if (!esPaginaVentas()) return;
+
+  inyectarModalCierreCaja();
+  const modal = document.getElementById('modal-cierre-caja');
+  const resumenEl = document.getElementById('cierre-resumen');
+  modal.hidden = false;
+
+  const emp = typeof obtenerSesionEmpleado === 'function' ? obtenerSesionEmpleado() : null;
+  const hoy = new Date().toISOString().split('T')[0];
+
+  const { data: ventasHoy, error } = await db
+    .from('pedido_venta')
+    .select('total_venta, fecha_hora')
+    .gte('fecha_hora', `${hoy}T00:00:00`);
+
+  let totalDia = 0;
+  let cantVentas = 0;
+  if (!error && Array.isArray(ventasHoy)) {
+    cantVentas = ventasHoy.length;
+    totalDia = ventasHoy.reduce((acc, v) => acc + Number(v.total_venta || 0), 0);
+  }
+
+  resumenEl.innerHTML = `
+    <div class="flex justify-between"><span>Empleado:</span><strong>${emp ? emp.nombre_completo : '-'}</strong></div>
+    <div class="flex justify-between"><span>Fecha:</span><strong>${new Date().toLocaleDateString('es-AR')}</strong></div>
+    <div class="flex justify-between"><span>Ventas del día:</span><strong>${cantVentas}</strong></div>
+    <div class="flex justify-between pt-1 border-t border-light-outline-variant"><span>Total recaudado:</span><strong class="text-burgundy">$${totalDia.toLocaleString('es-AR')}</strong></div>
+  `;
+}
+
+function cerrarModalCierreCaja() {
+  const modal = document.getElementById('modal-cierre-caja');
+  if (modal) modal.hidden = true;
+}
+
+function irAMermasDesdeCierre() {
+  cerrarModalCierreCaja();
+  window.location.href = 'mermas.html';
+}
+
+function confirmarCierreCajaSinMermas() {
+  alert('Cierre de caja completado sin mermas pendientes. ¡Buen descanso!');
+  if (typeof cerrarSesion === 'function') {
+    cerrarSesion();
+  } else {
+    localStorage.removeItem('luc_empleado');
+  }
+  window.location.href = 'index.html';
+}
