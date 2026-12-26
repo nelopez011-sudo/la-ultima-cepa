@@ -1296,41 +1296,41 @@ function guardarVentaEnColaOffline(ventaObj) {
 
 // 3. Actualizar indicador visual "En línea" / "Sin conexión"
 function actualizarBadgeConexion() {
-  const badges = document.querySelectorAll('span, div');
+  const badges = document.querySelectorAll('[data-component-id="badge-success"], span, div');
   const cola = obtenerColaVentas().length;
   const online = navigator.onLine;
 
   badges.forEach(el => {
     const txt = (el.textContent || '').trim();
-    if (txt === 'En línea' || txt.startsWith('Sin conexión') || txt.startsWith('En línea (')) {
-      if (el.children.length === 0) {
-        const contenedor = el.parentElement;
-        // Busca el puntito (el otro span hermano dentro del badge)
-        const punto = contenedor
-          ? Array.from(contenedor.children).find(child => child !== el && child.tagName === 'SPAN')
-          : null;
+    const esBadgeTexto =
+      el.children.length === 0 &&
+      (txt === 'En línea' || txt.startsWith('Sin conexión') || txt.startsWith('En línea ('));
 
-        if (!online) {
-          el.textContent = cola > 0 ? `Sin conexión (${cola} pend.)` : 'Sin conexión';
-          if (contenedor) {
-            contenedor.classList.remove('bg-green-100', 'text-green-800', 'bg-emerald-100', 'text-emerald-800');
-            contenedor.classList.add('bg-amber-100', 'text-amber-900');
-          }
-          if (punto) {
-            punto.classList.remove('bg-green-500', 'bg-green-600', 'bg-emerald-500');
-            punto.classList.add('bg-amber-500'); // Cambiá a 'bg-red-500' si lo preferís rojo
-          }
-        } else {
-          el.textContent = cola > 0 ? `En línea (${cola} sinc...)` : 'En línea';
-          if (contenedor) {
-            contenedor.classList.remove('bg-amber-100', 'text-amber-900');
-            contenedor.classList.add('bg-green-100', 'text-green-800');
-          }
-          if (punto) {
-            punto.classList.remove('bg-amber-500', 'bg-red-500');
-            punto.classList.add('bg-green-500');
-          }
-        }
+    if (!esBadgeTexto) return;
+
+    const contenedor = el.parentElement;
+    // Busca el puntito (cualquier otro elemento hermano dentro del badge)
+    const punto = contenedor
+      ? Array.from(contenedor.children).find(child => child !== el)
+      : null;
+
+    if (!online) {
+      el.textContent = cola > 0 ? `Sin conexión (${cola} pend.)` : 'Sin conexión';
+      if (contenedor) {
+        contenedor.classList.remove('bg-success-container', 'text-on-success-container', 'bg-green-100', 'text-green-800');
+        contenedor.classList.add('bg-amber-100', 'text-amber-900');
+      }
+      if (punto) {
+        punto.style.backgroundColor = '#d97706'; // Ámbar (cambiá a '#dc2626' si lo preferís rojo)
+      }
+    } else {
+      el.textContent = cola > 0 ? `En línea (${cola} sinc...)` : 'En línea';
+      if (contenedor) {
+        contenedor.classList.remove('bg-amber-100', 'text-amber-900');
+        contenedor.classList.add('bg-success-container', 'text-on-success-container');
+      }
+      if (punto) {
+        punto.style.backgroundColor = ''; // Vuelve a su color verde original
       }
     }
   });
