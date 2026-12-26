@@ -1304,17 +1304,31 @@ function actualizarBadgeConexion() {
     const txt = (el.textContent || '').trim();
     if (txt === 'En línea' || txt.startsWith('Sin conexión') || txt.startsWith('En línea (')) {
       if (el.children.length === 0) {
+        const contenedor = el.parentElement;
+        // Busca el puntito (el otro span hermano dentro del badge)
+        const punto = contenedor
+          ? Array.from(contenedor.children).find(child => child !== el && child.tagName === 'SPAN')
+          : null;
+
         if (!online) {
           el.textContent = cola > 0 ? `Sin conexión (${cola} pend.)` : 'Sin conexión';
-          if (el.parentElement) {
-            el.parentElement.classList.remove('bg-green-100', 'text-green-800');
-            el.parentElement.classList.add('bg-amber-100', 'text-amber-900');
+          if (contenedor) {
+            contenedor.classList.remove('bg-green-100', 'text-green-800', 'bg-emerald-100', 'text-emerald-800');
+            contenedor.classList.add('bg-amber-100', 'text-amber-900');
+          }
+          if (punto) {
+            punto.classList.remove('bg-green-500', 'bg-green-600', 'bg-emerald-500');
+            punto.classList.add('bg-amber-500'); // Cambiá a 'bg-red-500' si lo preferís rojo
           }
         } else {
           el.textContent = cola > 0 ? `En línea (${cola} sinc...)` : 'En línea';
-          if (el.parentElement) {
-            el.parentElement.classList.remove('bg-amber-100', 'text-amber-900');
-            el.parentElement.classList.add('bg-green-100', 'text-green-800');
+          if (contenedor) {
+            contenedor.classList.remove('bg-amber-100', 'text-amber-900');
+            contenedor.classList.add('bg-green-100', 'text-green-800');
+          }
+          if (punto) {
+            punto.classList.remove('bg-amber-500', 'bg-red-500');
+            punto.classList.add('bg-green-500');
           }
         }
       }
