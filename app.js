@@ -1258,3 +1258,132 @@ function confirmarCierreCajaSinMermas() {
   }
   window.location.href = 'index.html';
 }
+
+// ==========================================
+// MÓDULO PWA, ESTADO DE RED Y COLA OFFLINE
+// ==========================================
+const KEY_COLA_VENTAS = 'luc_cola_ventas_offline';
+
+// 1. Registrar Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => {
+      console.warn('No se pudo registrar el Service Worker:', err);
+    });
+  });
+}
+
+// 2. Leer y guardar cola en localStorage
+function obtenerColaVentas() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY_COLA_VENTAS) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function guardarVentaEnColaOffline(ventaObj) {
+  const cola = obtenerColaVentas();
+  cola.push({
+    ...ventaObj,
+    _offline_id: `off_${Date.now()}`,
+    _creada_en: new Date().toISOString()
+  });
+  localStorage.setItem(KEY_COLA_VENTAS, JSON.stringify(cola));
+  actualizarBadgeConexion();
+  return cola.length;
+}
+
+// 3. Actualizar indicador visual "En línea" / "Sin conexión"
+function actualizarBadgeConexion() {
+  const badges = document.querySelectorAll('span, div');
+  const cola = obtenerColaVentas().length;
+  const online = navigator.onLine;
+
+  badges.forEach(el => {
+    const txt = (el.textContent || '').trim();
+    if (txt === 'En línea' || txt.startsWith('Sin conexión') || txt.startsWith('En línea (')) {
+      if (el.children.length === 0) {
+        if (!online) {
+          el.textContent = cola > 0 ? `Sin conexión (${cola} pend.)` : 'Sin conexión';
+          if (el.parentElement) {
+            el.parentElement.classList.remove('bg-green-100', 'text-green-800');
+            el.parentElement.classList.add('bg-amber-100', 'text-amber-900');
+          }
+        } else {
+          el.textContent = cola > 0 ? `En línea (${cola} sinc...)` : 'En línea';
+          if (el.parentElement) {
+            el.parentElement.classList.remove('bg-amber-100', 'text-amber-900');
+            el.parentElement.classList.add('bg-green-100', 'text-green-800');
+          }
+        }
+      }
+    }
+  });
+}
+
+// 4. Sincronizar ventas pendientes con Supabase al volver internet
+async function sincronizarVentasPendientes() {
+  if (!navigator.onLine || typeof db === 'undefined') return;
+
+  const cola = obtenerColaVentas();
+  if (cola.length === 0) return;
+
+  const restantes = [];
+  let sincronizadas = 0;
+
+  for (const item of cola) {
+    try {
+      // A. Insertar cabecera de venta
+      const { data: ventaCreada, error: errVenta } = await db
+        .from('pedido_venta')
+        .insert([item.cabecera])
+        .select()
+        .single();
+
+      if (errVenta || !ventaCreada) throw errVenta;
+
+      // B. Insertar detalles si los tiene
+      if (Array.isArray(item.detalles) && item.detalles.length > 0) {
+        const detallesConId = item.detalles.map(d => ({
+          ...d,
+          id_pedido: ventaCreada.id_pedido
+        }));
+        await db.from('detalle_venta').insert(detallesConId);
+      }
+
+      // C. Descontar stock de cada producto vendido
+      if (Array.isArray(item.ajustesStock)) {
+        for (const a of item.ajustesStock) {
+          await db
+            .from('producto')
+            .update({ stock_actual: Math.max(0, a.nuevo_stock) })
+            .eq('id_producto', a.id_producto);
+        }
+      }
+
+      sincronizadas++;
+    } catch (e) {
+      console.error('Error sincronizando venta offline:', e);
+      restantes.push(item);
+    }
+  }
+
+  localStorage.setItem(KEY_COLA_VENTAS, JSON.stringify(restantes));
+  actualizarBadgeConexion();
+
+  if (sincronizadas > 0) {
+    alert(`Se sincronizaron ${sincronizadas} venta(s) pendientes con Supabase.`);
+  }
+}
+
+// Escuchar cambios de conexión
+window.addEventListener('online', () => {
+  actualizarBadgeConexion();
+  sincronizarVentasPendientes();
+});
+window.addEventListener('offline', actualizarBadgeConexion);
+document.addEventListener('DOMContentLoaded', () => {
+  actualizarBadgeConexion();
+  if (navigator.onLine) sincronizarVentasPendientes();
+});
